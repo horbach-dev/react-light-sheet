@@ -1,38 +1,30 @@
+// vite.config.ts
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import path from 'path'
 import dts from 'vite-plugin-dts'
-import { visualizer } from 'rollup-plugin-visualizer'
+import cssInjectedByJsPlugin from 'vite-plugin-css-injected-by-js'
 
-// https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
-    dts({ include: ['src'], insertTypesEntry: true }),
-    visualizer({
-      filename: 'stats.html',
-      open: false,
-      gzipSize: true,
-      brotliSize: true
+    dts({
+      include: ['src/BottomSheet'],
+      insertTypesEntry: true,
     }),
+    cssInjectedByJsPlugin(),
   ],
   build: {
     lib: {
-      entry: path.resolve(__dirname, 'src/index.ts'),
+      entry: path.resolve(__dirname, 'src/BottomSheet/index.ts'),
       name: 'BottomSheet',
       fileName: 'index',
-      formats: ['es', 'cjs'], // можно добавить 'umd' при необходимости
+      formats: ['es', 'cjs'],
     },
     rollupOptions: {
-      external: ["react", "react-dom"],
-      output: {
-        globals: {
-          react: "React",
-          "react-dom": "ReactDOM",
-        },
-      },
+      external: ['react', 'react-dom'],
     },
     sourcemap: true,
     emptyOutDir: true,
-  }
+  },
 })
