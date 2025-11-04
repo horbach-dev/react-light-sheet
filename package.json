@@ -1,6 +1,6 @@
 {
   "name": "react-light-sheet",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "type": "module",
   "description": "Simple bottom sheet component for react apps",
   "repository": "https://github.com/horbach-dev/react-light-sheet",

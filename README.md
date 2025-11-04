@@ -1,73 +1,71 @@
-# React + TypeScript + Vite
+# 🪟 BottomSheet Component
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A simple customizable **bottom sheet (modal drawer)** for React that supports **touch gestures**.
+Optimized for mobile devices, but also works on desktop.
 
-Currently, two official plugins are available:
+---
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+## 🚀 Features
 
-## React Compiler
+* 📱 Touch drag support (swipe down to close)
+* ⚡ Smooth animations
+* 🧹 Optional header and content customization
+* 🌑 Overlay background with fade animation
+* 🔒 Scroll locking when open
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+---
 
-## Expanding the ESLint configuration
+## 📦 Installation
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install react-light-sheet
+# or
+yarn add react-light-sheet
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+---
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 🧠 Usage Example
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```tsx
+import { useState } from "react";
+import BottomSheet from "react-light-sheet";
+
+export default function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>Open Sheet</button>
+
+      <BottomSheet
+        isOpen={open}
+        onClose={() => setOpen(false)}
+      >
+        <div style={{ padding: '1rem' }}>
+          <h3>Bottom Sheet Content</h3>
+          <p>
+            You can put any content here — text, lists, buttons, forms, etc.
+          </p>
+        </div>
+      </BottomSheet>
+    </>
+  );
+}
 ```
+
+---
+
+## ⚙️ Props
+
+| Prop               | Type         | Default              | Description                                                              |
+| ------------------ | ------------ | -------------------- |--------------------------------------------------------------------------|
+| `isOpen`           | `boolean`    | —                    | Controls whether the sheet is visible.                                   |
+| `onClose`          | `() => void` | —                    | Callback fired when the sheet should close (overlay click or drag down). |
+| `header`           | `ReactNode`  | A default handle bar | Custom header area.                                                      |
+| `children`         | `ReactNode`  | —                    | Main content inside the bottom sheet.                                    |
+| `overlayClassName` | `string`     | `""`                 | Additional class for the overlay.                                        |
+| `headerClassName`  | `string`     | `""`                 | Additional class for the header container.                               |
+| `sheetClassName`   | `string`     | `""`                 | Additional class for the main sheet container.                           |
+| `contentClassName` | `string`     | `""`                 | Additional class for the content area.                                   |
+
