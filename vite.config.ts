@@ -1,13 +1,12 @@
-// vite.config.ts
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
 import path from 'path'
 import dts from 'vite-plugin-dts'
 import cssInjectedByJsPlugin from 'vite-plugin-css-injected-by-js'
+import react from '@vitejs/plugin-react'
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
   plugins: [
-    react(),
+    ...(command === 'serve' ? [react()] : []), // React-плагин только в dev
     dts({
       include: ['src/BottomSheet'],
       insertTypesEntry: true,
@@ -22,9 +21,16 @@ export default defineConfig({
       formats: ['es', 'cjs'],
     },
     rollupOptions: {
-      external: ['react', 'react-dom'],
+      external: (id) =>
+        /^react($|\/)/.test(id) || /^react-dom($|\/)/.test(id),
+      output: {
+        globals: {
+          react: 'React',
+          'react-dom': 'ReactDOM',
+        },
+      },
     },
-    sourcemap: true,
     emptyOutDir: true,
+    sourcemap: false,
   },
-})
+}))

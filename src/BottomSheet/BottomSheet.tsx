@@ -1,13 +1,21 @@
-import React, { useEffect, useRef, useState, ReactNode, TouchEvent } from "react";
+import React, {
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type TouchEvent,
+  type MouseEvent as ReactMouseEvent
+} from "react";
 import styles from "./BottomSheet.module.css";
 
-const THRESHOLD = 120
+const DEFAULT_THRESHOLD = 120
 
 export interface BottomSheetProps {
   isOpen: boolean;
   onClose: () => void;
   header?: ReactNode
   children?: ReactNode
+  threshold?: number;
   overlayClassName?: string
   headerClassName?: string
   sheetClassName?: string
@@ -19,12 +27,14 @@ export default function BottomSheet({
   onClose,
   header,
   children,
+  threshold = DEFAULT_THRESHOLD,
   overlayClassName = '',
   headerClassName = '',
   sheetClassName = '',
   contentClassName = ''
 }: BottomSheetProps) {
   const overlayRef = useRef<HTMLDivElement | null>(null);
+  const headerRef = useRef<HTMLDivElement | null>(null);
   const sheetRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const startY = useRef(0);
@@ -43,8 +53,33 @@ export default function BottomSheet({
 
     return () => {
       document.body.style.overflow = "";
+      removeListeners();
     };
   }, [isOpen]);
+
+  const removeListeners = () => {
+    document.removeEventListener('mousemove', handleMouseMove);
+    document.removeEventListener('mouseup', handleMouseUp);
+  }
+
+  const checkCanClose = () => {
+    if (currentY.current > threshold) {
+      setTranslateY(100);
+      onClose()
+    } else {
+      setTranslateY(0);
+    }
+
+    currentY.current = 0;
+  }
+
+  const move = (clientY: number) => {
+    const deltaY = clientY - startY.current;
+    if (deltaY > 0) {
+      currentY.current = deltaY;
+      setTranslateY((deltaY / window.innerHeight) * 100);
+    }
+  }
 
   const setTranslateY = (percent: number) => {
     if (sheetRef.current && overlayRef.current) {
@@ -53,35 +88,52 @@ export default function BottomSheet({
     }
   }
 
-  const handleTouchStart = ({ touches }: TouchEvent<HTMLDivElement>) => {
-    if (!contentRef.current) return;
-
-    setCanDrag(contentRef.current.scrollTop === 0);
-    startY.current = touches[0].clientY;
-    currentY.current = 0;
+  const handleMouseDown = ({ clientY }: ReactMouseEvent) => {
     setIsDragging(true);
+    startY.current = clientY;
+    currentY.current = 0;
+
+    document.addEventListener('mousemove', handleMouseMove)
+    document.addEventListener('mouseup', handleMouseUp)
+  }
+
+  const handleTouchStart = ({ touches }: TouchEvent<HTMLDivElement>) => {
+    const clientY = touches[0].clientY
+
+    setCanDrag(() => {
+      if (!contentRef.current || !headerRef.current) return false;
+
+      if (contentRef.current.scrollTop === 0) {
+        return true
+      }
+
+      const { top, height } = headerRef.current.getBoundingClientRect()
+      return top + height > clientY;
+    });
+    setIsDragging(true);
+    startY.current = clientY;
+    currentY.current = 0;
   };
+
+  const handleMouseMove = ({ clientY }: MouseEvent) => {
+    move(clientY);
+  }
 
   const handleTouchMove = ({ touches }: TouchEvent<HTMLDivElement>) => {
     if (!isDragging || !canDrag) return;
-
-    const deltaY = touches[0].clientY - startY.current;
-    if (deltaY > 0) {
-      currentY.current = deltaY;
-      setTranslateY((deltaY / window.innerHeight) * 100);
-    }
+    move(touches[0].clientY);
   };
+
+  const handleMouseUp = () => {
+    setIsDragging(false);
+    removeListeners();
+    checkCanClose();
+  }
 
   const handleTouchEnd = () => {
     setIsDragging(false);
     if (!canDrag) return;
-
-    if (currentY.current > THRESHOLD) {
-      setTranslateY(100);
-      setTimeout(onClose, 300);
-    } else {
-      setTranslateY(0);
-    }
+    checkCanClose();
   };
 
   return (
@@ -91,7 +143,7 @@ export default function BottomSheet({
         className={`${styles.overlay} ${isOpen ? styles.overlayOpen : ""} ${overlayClassName}`}
         style={{ transition: isDragging ? "none" : "opacity 0.3s ease" }}
         onClick={onClose}
-      ></div>
+      />
       <div
         ref={sheetRef}
         className={`${styles.sheet} ${isOpen ? styles.sheetOpen : ""} ${sheetClassName}`}
@@ -100,7 +152,11 @@ export default function BottomSheet({
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
-        <div className={`${styles.header} ${headerClassName}`}>
+        <div
+          ref={headerRef}
+          onMouseDown={handleMouseDown}
+          className={`${styles.header} ${headerClassName}`}
+        >
           {header ? header : <div className={styles.handle} />}
         </div>
         <div

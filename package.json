@@ -1,8 +1,8 @@
 {
   "name": "react-light-sheet",
-  "version": "1.0.10",
+  "version": "1.0.17",
   "type": "module",
-  "description": "Simple bottom sheet component for react apps",
+  "description": "Simple bottom sheet component for react.js apps",
   "repository": "https://github.com/horbach-dev/react-light-sheet",
   "scripts": {
     "dev": "vite",
@@ -23,6 +23,7 @@
   "files": [
     "dist"
   ],
+  "sideEffects": false,
   "peerDependencies": {
     "react": ">=18 <=19",
     "react-dom": ">=18 <=19"
