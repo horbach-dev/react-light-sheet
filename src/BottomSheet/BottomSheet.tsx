@@ -77,7 +77,7 @@ export default function BottomSheet({
     const deltaY = clientY - startY.current;
     if (deltaY > 0) {
       currentY.current = deltaY;
-      setTranslateY((deltaY / window.innerHeight) * 100);
+      setTranslateY((deltaY / (sheetRef.current?.offsetHeight || 0)) * 100);
     }
   }
 
