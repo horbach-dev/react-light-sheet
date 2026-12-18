@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import BottomSheet from "./BottomSheet"
-// @ts-ignore
 import ReactLogo from './assets/react.svg'
 
 function App() {

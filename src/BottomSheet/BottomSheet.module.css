@@ -27,15 +27,27 @@
     flex-direction: column;
     z-index: 20;
     transform: translateY(100%);
-    touch-action: none;
+    visibility: hidden;
+    transition: transform 0.3s ease, visibility 0s linear 0.3s;
+    pointer-events: none;
 }
 
 .sheetOpen {
     transform: translateY(0);
+    visibility: visible;
+    transition-delay: 0s;
+    pointer-events: auto;
 }
 
 .header {
-    padding: 16px;
+    position: relative;
+    box-sizing: border-box;
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    touch-action: none;
     border-bottom: 1px solid #eee;
     text-align: center;
     cursor: grab;
@@ -53,4 +65,34 @@
 .content {
     overflow-y: auto;
     flex: 1;
+    min-height: 0;
+    overscroll-behavior: contain;
+}
+
+.headerContent {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.close {
+    flex: 0 0 44px;
+    width: 44px;
+    height: 44px;
+    background: transparent;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.close:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .sheet, .overlay {
+        transition: none;
+    }
 }

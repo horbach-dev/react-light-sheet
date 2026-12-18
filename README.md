@@ -7,11 +7,12 @@ Optimized for mobile devices, but also works on desktop.
 
 ## 🚀 Features
 
-* 📱 Touch drag support (swipe down to close)
+* 📱 Drag the header down to close; the content scrolls normally
 * ⚡ Smooth animations
 * 🧹 Optional header and content customization
 * 🌑 Overlay background with fade animation
 * 🔒 Scroll locking when open
+* ⌨️ Keyboard close, focus containment, and focus return
 
 ---
 
@@ -41,6 +42,7 @@ export default function Example() {
       <BottomSheet
         isOpen={open}
         onClose={() => setOpen(false)}
+        ariaLabel="Bottom Sheet Content"
       >
         <div style={{ padding: '1rem' }}>
           <h3>Bottom Sheet Content</h3>
@@ -61,7 +63,7 @@ export default function Example() {
 | Prop               | Type         | Default              | Description                                                              |
 | ------------------ | ------------ | -------------------- |--------------------------------------------------------------------------|
 | `isOpen`           | `boolean`    | —                    | Controls whether the sheet is visible.                                   |
-| `onClose`          | `() => void` | —                    | Callback fired when the sheet should close (overlay click or drag down). |
+| `onClose`          | `() => void` | —                    | Callback fired when the sheet should close (close button, Escape, overlay click or header drag). |
 | `header`           | `ReactNode`  | A default handle bar | Custom header area.                                                      |
 | `children`         | `ReactNode`  | —                    | Main content inside the bottom sheet.                                    |
 | `overlayClassName` | `string`     | `""`                 | Additional class for the overlay.                                        |
@@ -69,3 +71,7 @@ export default function Example() {
 | `sheetClassName`   | `string`     | `""`                 | Additional class for the main sheet container.                           |
 | `contentClassName` | `string`     | `""`                 | Additional class for the content area.                                   |
 
+
+| `ariaLabel` | `string` | `"Bottom sheet"` | Accessible dialog name; use a title that describes your sheet. |
+| `ariaLabelledBy` | `string` | — | ID of a visible title inside the sheet. Takes precedence over `ariaLabel`. |
+| `closeLabel` | `string` | `"Close"` | Accessible name for the close button; localize it with the rest of your UI. |
