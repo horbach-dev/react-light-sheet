@@ -10,7 +10,7 @@ export default defineConfig(({ command }) => ({
   plugins: [
     ...(command === 'serve' ? [react()] : []), // React-плагин только в dev
     dts({
-      include: ['src/BottomSheet'],
+      include: ['src/BottomSheet', 'src/global.d.ts'],
       insertTypesEntry: true,
       outDir: 'dist',
       afterBuild: () => {
